@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>عندي أخت أصغر مني</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Cairo:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f6efe6;
+      --card: #efe4d6;
+      --ink: #2b231e;
+      --pink: #df8ea3;
+      --mustard: #d7a63a;
+      --maroon: #7d2938;
+      --purple: #7d6796;
+      --slate: #6f7d87;
+      --night: #23274a;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      background: #141418;
+      color: #fff;
+      font-family: 'Cairo', sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 16px;
+    }
+
+    .stage-wrap {
+      width: min(92vw, 390px);
+      aspect-ratio: 9 / 16;
+      border-radius: 26px;
+      overflow: hidden;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
+      position: relative;
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    .progress-bar {
+      position: absolute;
+      top: 10px;
+      inset-inline: 10px;
+      display: flex;
+      gap: 5px;
+      z-index: 10;
+    }
+
+    .seg {
+      flex: 1;
+      height: 4px;
+      border-radius: 99px;
+      background: rgba(43, 35, 30, 0.18);
+      overflow: hidden;
+    }
+
+    .seg > i {
+      display: block;
+      height: 100%;
+      width: 0%;
+      background: var(--ink);
+      transition: width 0.1s linear;
+    }
+
+    .scene {
+      width: 100%;
+      height: 100%;
+      padding: 46px 20px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      animation: fadeUp 0.55s ease;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px) scale(0.985); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .caption {
+      font-family: 'Aref Ruqaa', serif;
+      font-size: clamp(22px, 6vw, 30px);
+      line-height: 1.5;
+      text-align: center;
+      color: var(--ink);
+      min-height: 105px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .panel {
+      width: 100%;
+      flex: 1;
+      margin-top: 12px;
+      border-radius: 22px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 18px;
+    }
+
+    .panel.cream { background: transparent; border-bottom: 2px solid rgba(43, 35, 30, 0.25); border-radius: 0; }
+    .panel.night { background: linear-gradient(180deg, #1b2042, #323966); }
+    .panel.plum  { background: linear-gradient(180deg, #4b3f72, #342b54); }
+    .panel.sunset{ background: linear-gradient(180deg, #f3c69f, #d7e5c5 72%, #88a87b 72%); }
+
+    .bubble {
+      position: absolute;
+      top: 16%;
+      background: #fff;
+      color: var(--ink);
+      border: 2px solid var(--ink);
+      border-radius: 16px;
+      padding: 8px 14px;
+      font-weight: 700;
+      font-size: 14px;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.12);
+      animation: pop 0.45s cubic-bezier(.2,1.4,.4,1);
+    }
+
+    .bubble-stack {
+      position: absolute;
+      top: 14%;
+      inset-inline-end: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .bubble-stack .bubble {
+      position: static;
+      animation: none;
+    }
+
+    @keyframes pop {
+      from { transform: scale(0.6); opacity: 0; }
+      to   { transform: scale(1); opacity: 1; }
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    button {
+      border: none;
+      border-radius: 999px;
+      padding: 9px 16px;
+      font-family: 'Cairo', sans-serif;
+      font-weight: 700;
+      cursor: pointer;
+      background: #2b2b36;
+      color: #fff;
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+
+    button:hover { transform: translateY(-1px); background: #3c3c4c; }
+    button.primary { background: var(--pink); color: #1b1418; }
+    button.recording { background: #e11d48; color: #fff; }
+  </style>
+</head>
+<body>
+  <div class="stage-wrap" id="stage">
+    <div class="progress-bar" id="progressBar"></div>
+    <div class="scene" id="scene">
+      <div class="caption" id="caption"></div>
+      <div class="panel cream" id="panel"></div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="primary" id="playBtn">إيقاف مؤقت</button>
+    <button id="prevBtn">السابق</button>
+    <button id="nextBtn">التالي</button>
+    <button id="musicBtn">الموسيقى: تشغيل</button>
+    <button id="recBtn">تسجيل فيديو</button>
+  </div>
+
+  <script>
+    const SCENES = [
+      { text: "عندي أخت أصغر مني يعني شنو؟", theme: "cream", bubble: "؟", chars: ["pink", "mustard"] },
+      { text: "يعني نتعارك الصبح ونتعشى سوا بالليل", theme: "night", bubble: "آخر قطعة لي", chars: ["pink", "mustard"] },
+      { text: "يعني نظرة وحدة ونفهم السالفة كلها", theme: "cream", bubble: "بلا بلا بلا", chars: ["pink", "purple", "mustard"] },
+      { text: "يعني ضحكة بوقت الغلط وأمي تباوعلنا", theme: "cream", bubble: "وش يضحك؟", chars: ["pink", "mustard", "maroon"] },
+      { text: "يعني تاخذ رأيي بلبسها وتلبس عكسه", theme: "cream", bubble: "بلبس الآخر", chars: ["pink", "mustard"] },
+      { text: "يعني أسرار لو طلعت نروح بيها ثنيننا", theme: "plum", bubble: "بيننا للأبد", chars: ["pink", "mustard"] },
+      { text: "يعني أني أنتقدها عادي بس غيري لا", theme: "cream", bubble: "إلا أختي", chars: ["mustard", "pink", "slate"] },
+      { text: "يعني أخاف عليها أكثر من ما أقول لها", theme: "night", stack: ["وصلتي؟", "ردي", "لا تطولين"], chars: ["pink"] },
+      { text: "يعني فرحتي ما تكمل إلا لمن أقول لها أول", theme: "cream", bubble: "أول خبر 🎉", chars: ["pink", "mustard"] },
+      { text: "يعني لو خيروني راح أختارها دائماً", theme: "plum", bubble: "اختياري الأول ❤️", chars: ["pink", "mustard"] },
+      { text: "عندي أخت صغيرة يعني عمري ما كنت لحالي", theme: "sunset", bubble: "سوا للأبد", chars: ["pink", "mustard"] }
+    ];
+
+    const COLORS = {
+      pink: "#df8ea3",
+      mustard: "#d7a63a",
+      maroon: "#7d2938",
+      purple: "#7d6796",
+      slate: "#6f7d87"
+    };
+
+    const SCENE_MS = 5200;
+    let index = 0;
+    let elapsed = 0;
+    let playing = true;
+    let lastTime = performance.now();
+
+    const progressBar = document.getElementById("progressBar");
+    const captionEl = document.getElementById("caption");
+    const panelEl = document.getElementById("panel");
+    const sceneEl = document.getElementById("scene");
+
+    SCENES.forEach(() => {
+      const seg = document.createElement("div");
+      seg.className = "seg";
+      seg.innerHTML = "<i></i>";
+      progressBar.appendChild(seg);
+    });
+
+    function renderCharacter(color) {
+      const fill = COLORS[color] || COLORS.pink;
+      return `
+        <svg width="96" height="175" viewBox="0 0 96 175" aria-hidden="true">
+          <circle cx="48" cy="36" r="22" fill="#c99674" />
+          <path d="M26 36c0-18 10-28 22-28s22 10 22 28c-6-8-14-12-22-12s-16 4-22 12z" fill="#2b1e18" />
+          <circle cx="40" cy="38" r="2.5" fill="#2b1e18" />
+          <circle cx="56" cy="38" r="2.5" fill="#2b1e18" />
+          <path d="M41 47q7 6 14 0" stroke="#2b1e18" stroke-width="2.3" fill="none" stroke-linecap="round" />
+          <path d="M24 66h48l10 100H14z" fill="${fill}" rx="12" />
+        </svg>
+      `;
+    }
+
+    function renderScene(i) {
+      const s = SCENES[i];
+      sceneEl.style.animation = "none";
+      void sceneEl.offsetWidth;
+      sceneEl.style.animation = "fadeUp 0.5s ease";
+
+      captionEl.textContent = s.text;
+      panelEl.className = `panel ${s.theme}`;
+
+      let overlays = "";
+      if (s.bubble) {
+        overlays += `<div class="bubble">${s.bubble}</div>`;
+      }
+      if (s.stack) {
+        overlays += `<div class="bubble-stack">${s.stack.map(t => `<div class="bubble">${t}</div>`).join("")}</div>`;
+      }
+
+      const charsHtml = `<div style="display:flex;gap:8px;align-items:flex-end;">${s.chars.map(renderCharacter).join("")}</div>`;
+      panelEl.innerHTML = overlays + charsHtml;
+    }
+
+    function tick(now) {
+      const dt = now - lastTime;
+      lastTime = now;
+
+      if (playing) {
+        elapsed += dt;
+        if (elapsed >= SCENE_MS) {
+          elapsed = 0;
+          index = (index + 1) % SCENES.length;
+          renderScene(index);
+        }
+      }
+
+      const segs = progressBar.querySelectorAll(".seg > i");
+      segs.forEach((bar, i) => {
+        if (i < index) bar.style.width = "100%";
+        else if (i === index) bar.style.width = `${Math.min(100, (elapsed / SCENE_MS) * 100)}%`;
+        else bar.style.width = "0%";
+      });
+
+      requestAnimationFrame(tick);
+    }
+
+    // موسيقى خلفية هادئة (Web Audio API)
+    let audioCtx = null;
+    let musicTimer = null;
+    let musicOn = false;
+    const notes = [261.63, 329.63, 392.00, 493.88, 392.00, 329.63];
+    let nIdx = 0;
+
+    function toggleMusic() {
+      musicOn = !musicOn;
+      document.getElementById("musicBtn").textContent = `الموسيقى: ${musicOn ? "إيقاف" : "تشغيل"}`;
+      if (musicOn) {
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        musicTimer = setInterval(() => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.value = notes[nIdx % notes.length];
+          gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.05, audioCtx.currentTime + 0.15);
+          gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 1.1);
+          osc.connect(gain).connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + 1.15);
+          nIdx++;
+        }, 700);
+      } else {
+        clearInterval(musicTimer);
+      }
+    }
+
+    // تسجيل الشاشة/الواجهة كملف فيديو (إن كان المتصفح يدعمه)
+    let recorder = null;
+    let chunks = [];
+
+    async function toggleRecord() {
+      const btn = document.getElementById("recBtn");
+      if (!recorder) {
+        if (!navigator.mediaDevices?.getDisplayMedia) {
+          alert("متصفحك لا يدعم التسجيل المباشر؛ يمكنك استخدام تسجيل الشاشة المدمج.");
+          return;
+        }
+        const stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: musicOn });
+        recorder = new MediaRecorder(stream);
+        chunks = [];
+        recorder.ondataavailable = e => chunks.push(e.data);
+        recorder.onstop = () => {
+          const blob = new Blob(chunks, { type: "video/webm" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "little-sister-reel.webm";
+          a.click();
+          recorder = null;
+          btn.textContent = "تسجيل فيديو";
+          btn.classList.remove("recording");
+        };
+        recorder.start();
+        btn.textContent = "إيقاف وحفظ";
+        btn.classList.add("recording");
+      } else {
+        recorder.stop();
+      }
+    }
+
+    document.getElementById("playBtn").onclick = (e) => {
+      playing = !playing;
+      e.target.textContent = playing ? "إيقاف مؤقت" : "تشغيل";
+    };
+    document.getElementById("prevBtn").onclick = () => {
+      index = (index - 1 + SCENES.length) % SCENES.length;
+      elapsed = 0;
+      renderScene(index);
+    };
+    document.getElementById("nextBtn").onclick = () => {
+      index = (index + 1) % SCENES.length;
+      elapsed = 0;
+      renderScene(index);
+    };
+    document.getElementById("musicBtn").onclick = toggleMusic;
+    document.getElementById("recBtn").onclick = toggleRecord;
+
+    renderScene(0);
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>
